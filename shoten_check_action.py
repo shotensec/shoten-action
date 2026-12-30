@@ -72,7 +72,7 @@ def request_check(value):
     body = {'repo_url': value['repo_url'], 'list_on_leaderboard': value['list_on_leaderboard'] == 'true'}
     if value['commit_sha']:
         body['commit_sha'] = value['commit_sha']
-    headers = {'Content-Type': 'application/json', 'Accept': 'application/json'}
+    headers = {'Content-Type': 'application/json', 'Accept': 'application/json', 'User-Agent': 'shoten-action/0.1'}
     if value['api_key']:
         headers['Authorization'] = 'Bearer ' + value['api_key']
     request = Request(value['api_url'].rstrip('/') + '/v1/check', data=json.dumps(body).encode(), headers=headers, method='POST')
