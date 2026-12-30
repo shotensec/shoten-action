@@ -1,6 +1,6 @@
 # Shoten AI Security Scan
 
-Check your public repository's AI-layer files — agent instructions, MCP server configurations, skills, chat templates, and startup hooks — with Shoten's hosted deterministic `/v1/check` engine.
+Check your public repository's AI-layer files (agent instructions, MCP server configurations, skills, chat templates, and startup hooks) with Shoten's hosted deterministic `/v1/check` engine.
 
 This Action is a Python 3.11+ standard-library thin client with no third-party dependencies. It calls the hosted API, saves SARIF 2.1.0 and JSON reports under `RUNNER_TEMP`, writes a short job summary, and can fail a workflow on severity or incomplete coverage. It contains no scanner implementation or bundled detection catalog.
 
