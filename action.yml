@@ -1,0 +1,77 @@
+name: Shoten AI Security Scan
+description: Scan public AI/agent repositories via Shoten's hosted /v1/check deterministic engine. Outputs SARIF, JSON, and grade.
+author: Shoten
+branding:
+  icon: shield
+  color: gray-dark
+inputs:
+  repo-url:
+    description: 'Public GitHub repository URL.'
+    required: false
+    default: 'https://github.com/${{ github.repository }}'
+  commit-sha:
+    description: 'Optional public commit; blank scans default branch HEAD.'
+    required: false
+    default: ''
+  fail-on:
+    description: 'Lowest confirmed severity that fails: none, low, medium, high, critical.'
+    required: false
+    default: 'high'
+  require-complete:
+    description: 'Fail on incomplete coverage: true or false.'
+    required: false
+    default: 'false'
+  api-key:
+    description: 'Optional Shoten API key; never a GitHub token.'
+    required: false
+    default: ''
+  list-on-leaderboard:
+    description: 'Opt in to aggregate listing: true or false. Pinned checks never list.'
+    required: false
+    default: 'false'
+  api-url:
+    description: 'HTTPS API origin; override only for trusted staging.'
+    required: false
+    default: 'https://api.shotensec.com'
+outputs:
+  status:
+    description: "status; empty or unknown on ERROR."
+    value: ${{ steps.check.outputs.status }}
+  grade:
+    description: "grade; empty or unknown on ERROR."
+    value: ${{ steps.check.outputs.grade }}
+  score:
+    description: "score; empty or unknown on ERROR."
+    value: ${{ steps.check.outputs.score }}
+  complete:
+    description: "complete; empty or unknown on ERROR."
+    value: ${{ steps.check.outputs.complete }}
+  findings_count:
+    description: "findings_count; empty or unknown on ERROR."
+    value: ${{ steps.check.outputs.findings_count }}
+  blocking_count:
+    description: "blocking_count; empty or unknown on ERROR."
+    value: ${{ steps.check.outputs.blocking_count }}
+  check_id:
+    description: "check_id; empty or unknown on ERROR."
+    value: ${{ steps.check.outputs.check_id }}
+  sarif_file:
+    description: "sarif_file; empty or unknown on ERROR."
+    value: ${{ steps.check.outputs.sarif_file }}
+  report_file:
+    description: "report_file; empty or unknown on ERROR."
+    value: ${{ steps.check.outputs.report_file }}
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        SHOTEN_REPO_URL: ${{ inputs.repo-url }}
+        SHOTEN_COMMIT_SHA: ${{ inputs.commit-sha }}
+        SHOTEN_FAIL_ON: ${{ inputs.fail-on }}
+        SHOTEN_REQUIRE_COMPLETE: ${{ inputs.require-complete }}
+        SHOTEN_API_KEY: ${{ inputs.api-key }}
+        SHOTEN_LIST_ON_LEADERBOARD: ${{ inputs.list-on-leaderboard }}
+        SHOTEN_API_URL: ${{ inputs.api-url }}
+      run: python3 -I -B "$GITHUB_ACTION_PATH/shoten_check_action.py"

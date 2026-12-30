@@ -1,0 +1,31 @@
+name: Verify Shoten Action
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  verify-thin-client:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - id: scan_unpinned
+        uses: ./
+        with:
+          repo-url: https://github.com/shotensec/shoten-check
+          fail-on: none
+      - name: Upload SARIF (verify Code Scanning ingestion)
+        if: steps.scan_unpinned.outputs.sarif_file != ''
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: ${{ steps.scan_unpinned.outputs.sarif_file }}
+      - id: scan_pinned
+        uses: ./
+        with:
+          repo-url: https://github.com/${{ github.repository }}
+          commit-sha: ${{ github.sha }}
+          fail-on: high
